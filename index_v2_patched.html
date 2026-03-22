@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pre-Consultation Questionnaire</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --p: #1a6fc4; --pl: #e8f1fb; --pt: #0c447c;
+  --ok: #3B6D11; --okb: #EAF3DE;
+  --warn: #854F0B; --warnb: #FAEEDA;
+  --bad: #A32D2D; --badb: #FCEBEB;
+  --t: #1a1a1a; --tm: #555; --tl: #888;
+  --b: #ddd; --bl: #eee; --bg: #fff; --bg2: #f7f7f5;
+  --r: 10px; --rs: 7px;
+}
+html, body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg2); color: var(--t); font-size: 16px; -webkit-text-size-adjust: 100%; }
+.hdr { background: var(--bg); border-bottom: 1px solid var(--bl); padding: 1rem 1.25rem 0.875rem; }
+.logo { font-size: 11px; font-weight: 700; color: var(--p); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 8px; }
+.pb { height: 4px; background: var(--bl); border-radius: 2px; overflow: hidden; }
+.pf { height: 100%; background: var(--p); border-radius: 2px; transition: width .3s; }
+.pl { font-size: 12px; color: var(--tl); margin-top: 4px; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+h1 { font-size: 21px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+.desc { font-size: 15px; color: var(--tm); line-height: 1.65; margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--bl); }
+.slbl { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tl); margin-bottom: 1.25rem; }
+.qi { margin-bottom: 2rem; }
+.qt { font-size: 16px; font-weight: 500; line-height: 1.5; margin-bottom: 12px; }
+.qs { font-size: 14px; color: var(--tm); margin-top: -6px; margin-bottom: 10px; line-height: 1.5; }
+
+/* Option tiles — pure divs, no inputs */
+.grid { display: grid; gap: 8px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: 1fr 1fr; }
+.g5 { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
+@media (max-width: 380px) { .g5 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 1fr 1fr; } }
+
+.opt {
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px 8px; border: 1.5px solid var(--b); border-radius: var(--rs);
+  text-align: center; font-size: 13px; color: var(--tm); line-height: 1.3;
+  min-height: 56px; background: var(--bg); cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: border-color .1s, background .1s, color .1s;
+}
+.opt.sel { border-color: var(--p); background: var(--pl); color: var(--pt); font-weight: 600; }
+
+/* Scale 0-10 */
+.scale { display: flex; gap: 6px; flex-wrap: wrap; }
+.sopt {
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border: 1.5px solid var(--b); border-radius: var(--rs);
+  font-size: 14px; color: var(--tm); background: var(--bg); cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: border-color .1s, background .1s, color .1s;
+  flex-shrink: 0;
+}
+.sopt.sel { border-color: var(--p); background: var(--pl); color: var(--pt); font-weight: 600; }
+.slbls { display: flex; justify-content: space-between; margin-top: 5px; }
+.slbls span { font-size: 12px; color: var(--tl); }
+
+/* Checkbox tiles */
+.copt {
+  display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+  border: 1.5px solid var(--b); border-radius: var(--rs); background: var(--bg);
+  cursor: pointer; font-size: 15px; color: var(--t);
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: border-color .1s, background .1s;
+}
+.copt.sel { border-color: var(--p); background: var(--pl); }
+.cbox {
+  width: 20px; height: 20px; border: 1.5px solid var(--b); border-radius: 4px;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); transition: background .1s, border-color .1s;
+}
+.copt.sel .cbox { background: var(--p); border-color: var(--p); }
+.cbox::after { content: ''; display: none; width: 5px; height: 9px; border: 2px solid #fff; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px,-1px); }
+.copt.sel .cbox::after { display: block; }
+
+/* Select & inputs */
+.sel-wrap { position: relative; }
+.sel-wrap::after { content: '▾'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--tl); pointer-events: none; }
+select { width: 100%; padding: 13px 40px 13px 14px; border: 1.5px solid var(--b); border-radius: var(--rs); font-size: 15px; font-family: inherit; color: var(--t); background: var(--bg); -webkit-appearance: none; appearance: none; }
+textarea { width: 100%; padding: 13px 14px; border: 1.5px solid var(--b); border-radius: var(--rs); font-size: 15px; font-family: inherit; color: var(--t); background: var(--bg); resize: vertical; min-height: 90px; line-height: 1.5; }
+.age-wrap { display: flex; align-items: center; gap: 12px; }
+.age-inp { width: 90px; padding: 13px 14px; border: 1.5px solid var(--b); border-radius: var(--rs); font-size: 20px; font-family: inherit; font-weight: 600; color: var(--t); background: var(--bg); text-align: center; -moz-appearance: textfield; }
+.age-inp::-webkit-outer-spin-button, .age-inp::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.infobox { background: var(--pl); border-left: 3px solid var(--p); border-radius: var(--rs); padding: 12px 14px; font-size: 14px; color: var(--pt); line-height: 1.65; margin-bottom: 1.5rem; }
+.infobox strong { font-weight: 600; }
+
+/* Nav */
+.navrow { display: flex; gap: 12px; margin-top: 2.5rem; }
+.nbtn {
+  flex: 1; padding: 16px 20px; border-radius: var(--r); font-size: 16px; font-weight: 600;
+  text-align: center; cursor: pointer; border: none; font-family: inherit;
+  -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-touch-callout: none;
+  -webkit-user-select: none; user-select: none;
+}
+.nbtn-p { background: var(--p); color: #fff; }
+.nbtn-s { background: var(--bg); color: var(--tm); border: 1.5px solid var(--b) !important; flex: 0 0 auto; padding: 16px 18px; }
+.nbtn:active { opacity: .8; }
+
+/* Report */
+.rcard { background: var(--bg); border: 1px solid var(--bl); border-radius: var(--r); padding: 1.25rem; margin-bottom: 1rem; }
+.rtitle { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--tl); margin-bottom: .75rem; }
+.rbadge { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.rdot { width: 9px; height: 9px; border-radius: 50%; }
+.rg { background: var(--okb); color: var(--ok); } .rg .rdot { background: var(--ok); }
+.ra { background: var(--warnb); color: var(--warn); } .ra .rdot { background: #EF9F27; }
+.rr { background: var(--badb); color: var(--bad); } .rr .rdot { background: #E24B4A; }
+.sbig { font-size: 40px; font-weight: 700; line-height: 1; }
+.sden { font-size: 18px; color: var(--tl); }
+.mgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+.mc { background: var(--bg2); border-radius: var(--rs); padding: 10px; }
+.ml { font-size: 11px; color: var(--tl); margin-bottom: 3px; }
+.mv { font-size: 19px; font-weight: 700; }
+.drow { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bl); gap: 10px; }
+.drow:last-child { border-bottom: none; }
+.dn { font-size: 13px; min-width: 130px; }
+.dbw { flex: 1; height: 7px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+.db { height: 100%; border-radius: 4px; }
+.dp { font-size: 13px; font-weight: 600; color: var(--tm); min-width: 28px; text-align: right; }
+.fl { list-style: none; }
+.fi { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bl); }
+.fi:last-child { border-bottom: none; }
+.fd { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.fr { background: #E24B4A; } .fa { background: #EF9F27; }
+.ft { font-size: 14px; color: var(--t); line-height: 1.5; }
+.nbox { font-size: 14px; color: var(--t); line-height: 1.7; background: var(--bg2); padding: 12px; border-radius: var(--rs); }
+.sq { font-size: 14px; font-style: italic; color: var(--tm); line-height: 1.6; background: var(--bg2); padding: 12px; border-radius: var(--rs); border-left: 3px solid var(--p); }
+.vtog { display: flex; gap: 6px; margin-bottom: 1.25rem; background: var(--bg2); padding: 4px; border-radius: var(--r); }
+.tbtn { flex: 1; padding: 9px 12px; border-radius: calc(var(--r) - 2px); border: none; font-size: 14px; font-family: inherit; background: transparent; color: var(--tm); font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+.tbtn.on { background: var(--bg); color: var(--t); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.pnote { font-size: 13px; color: var(--tl); text-align: center; margin-top: 1.5rem; padding: 12px; background: var(--bg2); border-radius: var(--rs); }
+@media print { .hdr,.navrow,.vtog,.pnote{display:none!important} .wrap{padding:0} body{background:#fff} .rcard{page-break-inside:avoid;border:1px solid #ddd} }
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">Pre-Consultation Assessment</div>
+  <div class="pb"><div class="pf" id="pf" style="width:5%"></div></div>
+  <div class="pl" id="pl">Step 1 of 4</div>
+</div>
+<div class="wrap" id="W"></div>
+
+<script>
+var S = {
+  age:'', proc:'',
+  vg1:'', vg2:'', fp:'', fa:'', gi:null, sd:'',
+  tb:'', cr:null, ht:null, rt:null,
+  as1:null, as2:null, as3:null, as4:null, as5:null,
+  pp:null, ps:null, sx:[], rs:null, ds:null, bc:''
+};
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+function g(id){ return document.getElementById(id); }
+
+function setProgress(n, total) {
+  g('pf').style.width = Math.round(n/total*100)+'%';
+  g('pl').textContent = n <= total ? 'Step '+n+' of '+total : 'Complete';
+}
+
+function render(html) {
+  g('W').innerHTML = html;
+  try { window.scrollTo(0,0); } catch(e){}
+  try { document.body.scrollTop = 0; } catch(e){}
+}
+
+// ── option builders ───────────────────────────────────────────────────────────
+function opt(key, val, label, extra) {
+  var sel = S[key] === val ? ' sel' : '';
+  var v = typeof val === 'string' ? "'"+val+"'" : val;
+  return '<div class="opt'+sel+'" ontouchend="ev(event,\''+key+'\','+v+')" onclick="ev(event,\''+key+'\','+v+')"'+(extra||'')+'>'+label+'</div>';
+}
+
+function sopt(key, val) {
+  var sel = S[key] === val ? ' sel' : '';
+  return '<div class="sopt'+sel+'" ontouchend="ev(event,\''+key+'\','+val+')" onclick="ev(event,\''+key+'\','+val+')">'+val+'</div>';
+}
+
+function copt(val, label) {
+  var sel = S.sx.indexOf(val) > -1 ? ' sel' : '';
+  return '<div class="copt'+sel+'" ontouchend="evC(event,\''+val+'\')" onclick="evC(event,\''+val+'\')">'
+    +'<div class="cbox"></div><span>'+label+'</span></div>';
+}
+
+function grid2(key, pairs) {
+  return '<div class="grid g2">'+pairs.map(function(p){return opt(key,p[0],p[1]);}).join('')+'</div>';
+}
+function grid3(key, pairs) {
+  return '<div class="grid g3">'+pairs.map(function(p){return opt(key,p[0],p[1]);}).join('')+'</div>';
+}
+function grid4(key, pairs) {
+  return '<div class="grid g4">'+pairs.map(function(p){return opt(key,p[0],p[1]);}).join('')+'</div>';
+}
+function grid5(key, pairs) {
+  return '<div class="grid g5">'+pairs.map(function(p){return opt(key,p[0],p[1]);}).join('')+'</div>';
+}
+function scale(key) {
+  var h='<div class="scale">';
+  for(var i=0;i<=10;i++) h+=sopt(key,i);
+  return h+'</div>';
+}
+
+function qi(q, sub, inp) {
+  return '<div class="qi"><div class="qt">'+q+'</div>'+(sub?'<div class="qs">'+sub+'</div>':'')+inp+'</div>';
+}
+
+function nbtn(label, fn, sec) {
+  return '<div class="nbtn '+(sec?'nbtn-s':'nbtn-p')+'" ontouchend="nev(event,\''+fn+'\')" onclick="nev(event,\''+fn+'\')">'+label+'</div>';
+}
+
+// ── event handlers ────────────────────────────────────────────────────────────
+function ev(e, key, val) {
+  e.preventDefault();
+  e.stopPropagation();
+  S[key] = val;
+  // Re-style siblings without full re-render
+  var t = e.currentTarget || e.target;
+  var parent = t.parentNode;
+  if (parent) {
+    var kids = parent.children;
+    for (var i=0; i<kids.length; i++) {
+      kids[i].className = kids[i].className.replace(' sel','');
+    }
+    t.className += ' sel';
+  }
+  if (key === 'proc') onProcChange();
+}
+
+function evC(e, val) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (val === 'none') {
+    S.sx = S.sx.indexOf('none') > -1 ? [] : ['none'];
+  } else {
+    var ni = S.sx.indexOf('none');
+    if (ni > -1) S.sx.splice(ni,1);
+    var idx = S.sx.indexOf(val);
+    if (idx > -1) S.sx.splice(idx,1); else S.sx.push(val);
+  }
+  // Re-render just the checkbox group
+  var cg = document.querySelector('.checkbox-group');
+  if (cg) cg.innerHTML = checkboxGroup();
+}
+
+function checkboxGroup() {
+  return copt('chronic_pain','Chronic pain')+
+    copt('migraine','Migraines')+
+    copt('tinnitus','Tinnitus (ringing in ears)')+
+    copt('ibs','IBS or chronic gut issues')+
+    copt('fibro','Fibromyalgia or chronic fatigue')+
+    copt('light_sens','Sensitivity to light or noise')+
+    copt('none','None of the above');
+}
+
+function nev(e, fn) {
+  e.preventDefault();
+  e.stopPropagation();
+  window[fn]();
+}
+
+function onAgeChange() {
+  S.age = parseInt(g('ageF').value)||0;
+}
+
+function onProcChange() {
+  var sel = g('procF'); if(!sel) return;
+  S.proc = sel.value;
+}
+
+// ── steps ─────────────────────────────────────────────────────────────────────
+
+function step1() {
+  setProgress(1,4);
+  render(
+    '<h1>Before your consultation</h1>'+ 
+    '<p class="desc">This questionnaire helps your surgeon understand what matters most to you and how you tend to experience visual change. There are no right or wrong answers. It takes about 6–8 minutes.</p>'+
+    '<div class="slbl">About your procedure &amp; priorities</div>'+
+
+    '<div class="qi"><div class="qt">How old are you?</div>'+
+    '<div class="age-wrap"><input id="ageF" class="age-inp" type="number" min="18" max="100" inputmode="numeric" value="'+(S.age||'')+'" oninput="onAgeChange()"><span style="font-size:15px;color:var(--tl)">years old</span></div></div>'+
+
+    '<div class="qi"><div class="qt">What procedure are you being assessed for?</div>'+
+    '<div class="sel-wrap"><select id="procF" onchange="onProcChange()">'+
+      '<option value=""'+(S.proc===''?' selected':'')+'>Select...</option>'+
+      '<option value="cataract"'+(S.proc==='cataract'?' selected':'')+'>Cataract surgery</option>'+
+      '<option value="lasik"'+(S.proc==='lasik'?' selected':'')+'>LASIK</option>'+
+      '<option value="rle"'+(S.proc==='rle'?' selected':'')+'>Lens replacement (RLE)</option>'+
+      '<option value="icl"'+(S.proc==='icl'?' selected':'')+'>ICL (implantable contact lens)</option>'+
+    '</select></div></div>'+
+
+    qi('What matters most to you from surgery? Choose the one that matters most.', null,
+      grid4('vg1', [
+        ['sharp_distance','Sharp distance vision'],
+        ['reading','Reading without glasses'],
+        ['computer','Computer / intermediate vision'],
+        ['night_driving','Night driving'],
+        ['sport','Sport / active lifestyle'],
+        ['appearance','Looking natural without glasses'],
+        ['reduce_glasses','Reducing dependence on glasses overall']
+      ]))+
+
+    qi('If you had to choose, which matters more?', null,
+      grid2('fp', [
+        ['sharpness','The sharpest possible distance vision'],
+        ['freedom','More freedom from glasses across the day']
+      ]))+
+
+    qi('Which activity would you most like to do more easily without glasses?', null,
+      grid3('fa', [
+        ['drive','Driving'],
+        ['read','Reading messages / menus'],
+        ['computer','Using a computer'],
+        ['sport','Sport / exercise'],
+        ['social','Social occasions / travel'],
+        ['daily','General day-to-day life']
+      ]))+
+
+    qi('How important is it to you to be free of glasses after surgery?', null,
+      scale('gi')+'<div class="slbls"><span>Not important</span><span>Extremely important</span></div>')+
+
+    '<div class="qi"><div class="qt">In your own words, what would make this surgery a complete success for you?</div>'+
+    '<textarea id="sdF" placeholder="e.g. sharper night driving, reading menus without glasses, less dependence on glasses...">'+(S.sd||'')+'</textarea></div>'+
+
+    '<div class="navrow">'+nbtn('Continue →','step2')+'</div>'
+  );
+}
+
+function step2() {
+  saveStep1fields();
+  setProgress(2,4);
+  render(
+    '<h1>Your view on trade-offs</h1>'+
+    '<p class="desc">Every treatment strategy involves some trade-offs. These questions help your surgeon match the right option to you.</p>'+
+
+    qi('Which would bother you more?', null,
+      grid4('tb', [
+        ['glasses','Wearing glasses sometimes'],
+        ['halos','Halos or glare at night'],
+        ['sharpness','Slightly less sharp distance vision'],
+        ['recovery','Slower adaptation / recovery']
+      ]))+
+
+    qi('Would you accept a small reduction in crispness to gain a wider range of vision?', null,
+      grid5('cr', [[5,'Definitely yes'],[4,'Probably yes'],[3,'Not sure'],[2,'Probably not'],[1,'Definitely not']]))+
+
+    qi('If you noticed halos around lights at night, how acceptable would that be if it reduced your need for glasses?', null,
+      grid5('ht', [[5,'Completely acceptable'],[4,'Mildly acceptable'],[3,'Unsure'],[2,'Hard to accept'],[1,'Not acceptable']]))+
+
+    qi('Which recovery pattern would feel acceptable to you?', null,
+      grid4('rt', [[4,'Mostly settled in days'],[3,'Improves over weeks'],[2,'Adapts over months'],[1,'I would struggle with anything prolonged']]))+
+
+    '<div class="navrow">'+nbtn('← Back','step1',true)+nbtn('Continue →','step3')+'</div>'
+  );
+}
+
+function step3() {
+  setProgress(3,4);
+  render(
+    '<h1>How you tend to respond</h1>'+
+    '<p class="desc">Please answer based on how you generally are, not just how you feel today.</p>'+
+
+    qi('Small visual imperfections would be:', null,
+      grid4('as1', [[0,'Easy to ignore'],[1,'Noticeable but acceptable'],[2,'Hard to ignore'],[2,'Unacceptable']]))+
+
+    qi('If something isn\'t quite right, I tend to:', null,
+      grid4('as2', [[0,'Forget about it quickly'],[1,'Notice it but move on'],[2,'Keep thinking about it'],[2,'Find it hard to ignore']]))+
+
+    qi('When making important decisions, I usually:', null,
+      grid4('as3', [[0,'Feel comfortable once decided'],[1,'Occasionally second-guess myself'],[2,'Often second-guess myself'],[2,'Frequently regret or revisit decisions']]))+
+
+    qi('Uncertainty about outcomes is:', null,
+      grid4('as4', [[0,'Easy for me to tolerate'],[1,'Usually manageable'],[2,'Difficult'],[2,'Very difficult']]))+
+
+    qi('If recovery takes longer than expected, I would feel:', null,
+      grid4('as5', [[0,'Fine'],[1,'A bit frustrated'],[2,'Quite worried'],[2,'Very anxious']]))+
+
+    '<div class="navrow">'+nbtn('← Back','step2',true)+nbtn('Continue →','step4')+'</div>'
+  );
+}
+
+function step4() {
+  setProgress(4,4);
+  render(
+    '<h1>Your history &amp; background</h1>'+
+    '<p class="desc">A few final questions to help your surgeon personalise the conversation.</p>'+
+    qi('Have you had any previous elective procedures (eye surgery, cosmetic, dental, orthopaedic)?',null,
+      grid3('pp',[['no','No'],['yes','Yes'],['unsure','Not sure']]))+
+    qi('If yes — how satisfied were you with those outcomes overall?',null,
+      scale('ps')+'<div class="slbls"><span>Very dissatisfied</span><span>Very satisfied</span></div>')+
+    '<div class="qi"><div class="qt">Do you experience any of the following? (tick all that apply)</div>'+
+    '<div class="checkbox-group">'+checkboxGroup()+'</div></div>'+
+    qi('How much time have you spent researching lens or surgery options before today?',null,
+      grid2('rs',[[1,'None'],[2,'Less than 1 hour'],[3,'1–5 hours'],[4,'More than 5 hours']]))+
+    qi('Who first suggested you consider this procedure?',null,
+      grid3('ds',[['self','I suggested it myself'],['doctor','My doctor suggested it'],['other','Someone else (friend, ad, etc.)']]))+
+    '<div class="qi"><div class="qt">What is your biggest concern about surgery?</div>'+
+    '<textarea id="bcF" placeholder="e.g. halos, losing sharpness, slow recovery, making the wrong choice">'+(S.bc||'')+'</textarea></div>'+
+    '<div class="navrow">'+nbtn('← Back','step3',true)+nbtn('See summary →','buildReport')+'</div>'
+  );
+}
+
+function saveStep1fields() {
+  var af = g('ageF'); if(af) S.age = parseInt(af.value)||0;
+  var sf = g('sdF'); if(sf) S.sd = sf.value;
+  var pf = g('procF'); if(pf) S.proc = pf.value;
+}
+
+function saveStep4fields() {
+  var bf = g('bcF'); if(bf) S.bc = bf.value;
+}
+
+// ── scoring ───────────────────────────────────────────────────────────────────
+function n(k){ return S[k] !== null && S[k] !== '' ? parseInt(S[k],10) : 0; }
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function hasVal(v){ return v !== null && v !== undefined && v !== ''; }
+function selectedSymptoms(){ return Array.isArray(S.sx) ? S.sx.filter(function(x){ return x !== 'none'; }) : []; }
+function unique(arr){ return arr.filter(function(v,i){ return arr.indexOf(v)===i; }); }
+function escapeHTML(str){ return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+function scoreVisionPriority(){
+  var score = clamp(n('gi'), 0, 10);
+  if (S.fp === 'freedom') score += 2;
+  if (S.fp === 'sharpness') score -= 2;
+  var freedomGoals = ['reading','appearance','reduce_glasses'];
+  var performanceGoals = ['sharp_distance','night_driving'];
+  if (freedomGoals.indexOf(S.vg1) >= 0) score += 1;
+  if (performanceGoals.indexOf(S.vg1) >= 0) score -= 1;
+  if (S.fa === 'read' || S.fa === 'daily' || S.fa === 'social') score += 1;
+  if (S.fa === 'drive') score -= 1;
+  score = clamp(score, 0, 10);
+  var type = 'Balanced';
+  if (score <= 3) type = 'Performance-driven';
+  else if (score >= 7) type = 'Freedom-seeking';
+  return { score: score, type: type };
+}
+
+function scoreTradeOffTolerance(){
+  var score = 0;
+  if (S.tb === 'glasses') score += 2.5;
+  if (S.tb === 'halos') score += 0.5;
+  if (S.tb === 'sharpness') score += 0.5;
+  if (S.tb === 'recovery') score += 1.0;
+  score += ((n('cr') - 1) / 4) * 2.5;
+  score += ((n('ht') - 1) / 4) * 2.5;
+  score += ((n('rt') - 1) / 3) * 2.5;
+  score = clamp(Math.round(score * 10) / 10, 0, 10);
+  var type = 'Moderate';
+  if (score <= 3) type = 'Low';
+  else if (score >= 7) type = 'High';
+  return { score: score, type: type };
+}
+
+function scoreAdaptationRisk(){
+  var score = n('as1') + n('as2') + n('as3') + n('as4') + n('as5');
+  score = clamp(score, 0, 10);
+  var level = 'Moderate';
+  if (score <= 2) level = 'Low';
+  else if (score <= 5) level = 'Moderate';
+  else if (score <= 8) level = 'High';
+  else level = 'Very high';
+  return { score: score, level: level };
+}
+
+function scoreMismatch(vpScore, ttScore){
+  var score = Math.max(0, vpScore - ttScore);
+  if (vpScore >= 8 && ttScore <= 3) score += 2;
+  score = clamp(Math.round(score * 10) / 10, 0, 10);
+  var level = 'Moderate';
+  if (score <= 2) level = 'Low';
+  else if (score <= 5) level = 'Moderate';
+  else level = 'High';
+  return { score: score, level: level };
+}
+
+function buildModifierFlags(adaptation){
+  var flags = [];
+  var sx = selectedSymptoms();
+  var ps = hasVal(S.ps) ? parseInt(S.ps, 10) : 10;
+  if (S.pp === 'yes' && ps <= 4) flags.push('Prior major dissatisfaction with elective procedure');
+  if (sx.length >= 2) flags.push('High sensory amplification / symptom load');
+  if (n('rs') >= 4) flags.push('High research intensity / certainty-seeking');
+  if (S.ds === 'self') flags.push('Self-driven procedure interest');
+  if (adaptation.score >= 8) flags.push('Very high adaptation risk');
+  var bc = (S.bc || '').toLowerCase();
+  if (/wrong choice|complication|regret|perfect|100%|crystal clear|never/.test(bc)) flags.push('Concern language suggests rigidity or perfectionistic expectations');
+  var sd = (S.sd || '').toLowerCase();
+  if (/perfect|100%|never|crystal clear|absolutely/.test(sd)) flags.push('Success definition may be unrealistically absolute');
+  return flags;
+}
+
+function chooseArchetype(vp, tt, ar, mm){
+  if (vp.type === 'Freedom-seeking' && tt.type === 'Low' && (ar.level === 'High' || ar.level === 'Very high') && mm.level === 'High') return 'The Dissatisfaction Trap';
+  if (vp.type === 'Performance-driven' && tt.type === 'Low' && (ar.level === 'Moderate' || ar.level === 'High')) return 'The Perfectionist';
+  if (vp.type === 'Freedom-seeking' && (tt.type === 'Moderate' || tt.type === 'High') && (ar.level === 'Low' || ar.level === 'Moderate')) return 'The Freedom Seeker';
+  if (vp.type === 'Balanced' && tt.type === 'Moderate' && (ar.level === 'Low' || ar.level === 'Moderate')) return 'The Balanced Pragmatist';
+  if (n('rs') >= 4 && (vp.type === 'Balanced' || vp.type === 'Performance-driven')) return 'The Analyst';
+  if (ar.level === 'High' || ar.level === 'Very high') return 'The Anxious Optimiser';
+  if (ar.level === 'Low' && tt.type === 'High' && mm.level === 'Low') return 'The Easy Adapter';
+  return 'Mixed profile';
+}
+
+function chooseDisposition(ar, mm, flags){
+  if (ar.score >= 8 || mm.score >= 6 || (flags.indexOf('Prior major dissatisfaction with elective procedure') >= 0 && ar.score >= 6)) return 'Reconsider / defer';
+  if (ar.score >= 5 || mm.score >= 4 || flags.length >= 1) return 'Proceed with caution';
+  return 'Proceed';
+}
+
+function chooseConsultStyle(vp, ar){
+  if (vp.type === 'Performance-driven' && (ar.level === 'Moderate' || ar.level === 'High')) return 'Technical and precise';
+  if (ar.level === 'High' || ar.level === 'Very high') return 'Reassuring and paced';
+  if (vp.type === 'Balanced') return 'Comparative and choice-based';
+  return 'Conservative and expectation-setting';
+}
+
+function bestFit(vp, tt, ar, mm){
+  var best = [], caution = [], avoid = [];
+  if (vp.type === 'Performance-driven') {
+    best.push('Distance LASIK');
+    best.push('Monofocal strategy');
+    caution.push('Mini-monovision');
+    avoid.push('Trifocal / strongly compromise-dependent optics');
+  }
+  if (vp.type === 'Freedom-seeking' && (tt.type === 'Moderate' || tt.type === 'High') && (ar.level === 'Low' || ar.level === 'Moderate')) {
+    best.push('EDOF');
+    best.push('Trifocal');
+    best.push('Blended vision');
+  }
+  if (vp.type === 'Balanced') {
+    best.push('EDOF');
+    best.push('Tailored blended vision');
+    caution.push('Aggressive full-range strategies if tolerance is low');
+  }
+  if (tt.type === 'Low') {
+    caution.push('Any strategy requiring high tolerance of halos or reduced crispness');
+    avoid.push('Trifocal if side-effect tolerance is low');
+  }
+  if (ar.level === 'High' || ar.level === 'Very high' || mm.level === 'High') {
+    caution.push('Extended counselling');
+    caution.push('Conservative optics');
+    avoid.push('Overpromising visual freedom');
+  }
+  return { best: unique(best), caution: unique(caution), avoid: unique(avoid) };
+}
+
+function buildSummary(vp, tt, ar, mm){
+  if (vp.type === 'Freedom-seeking' && tt.type === 'Low' && (ar.level === 'High' || ar.level === 'Very high')) return 'Patient strongly desires independence but has limited tolerance for optical trade-offs and elevated risk of dissatisfaction despite a good objective result.';
+  if (vp.type === 'Performance-driven' && tt.type === 'Low') return 'Patient is likely to value crisp, predictable optics over range and may be poorly suited to compromise-dependent solutions.';
+  if (mm.level === 'High') return 'Mismatch between desired independence and tolerance for compromise is high.';
+  return 'Profile appears broadly aligned, but final fit depends on clinical findings and expectation-setting in consultation.';
+}
+
+function buildPatientNotes(d){
+  var notes = [];
+  if (d.mismatchLevel === 'High') notes.push('This patient wants a high degree of freedom from glasses, but is unlikely to tolerate the trade-offs easily. Keep the counselling conservative.');
+  if (d.adaptationLevel === 'High' || d.adaptationLevel === 'Very high') notes.push('The patient may need more reassurance than average during recovery and may notice small imperfections more than most people.');
+  if (d.visionType === 'Performance-driven') notes.push('Crisp optical quality matters more here than broad range. Avoid over-selling independence.');
+  if (d.flags.length === 0) notes.push('No major red flags identified from the questionnaire. Standard counselling should be appropriate.');
+  return notes.map(function(t){ return '<li class="fi"><span class="fd fa"></span><span class="ft">'+escapeHTML(t)+'</span></li>'; }).join('');
+}
+
+function buildReport() {
+  saveStep1fields();
+  saveStep4fields();
+  var vp = scoreVisionPriority();
+  var tt = scoreTradeOffTolerance();
+  var ar = scoreAdaptationRisk();
+  var mm = scoreMismatch(vp.score, tt.score);
+  var flags = buildModifierFlags(ar);
+  var archetype = chooseArchetype(vp, tt, ar, mm);
+  var disposition = chooseDisposition(ar, mm, flags);
+  var consultStyle = chooseConsultStyle(vp, ar);
+  var fit = bestFit(vp, tt, ar, mm);
+  var summary = buildSummary(vp, tt, ar, mm);
+  var rc = disposition === 'Proceed' ? 'rg' : (disposition === 'Proceed with caution' ? 'ra' : 'rr');
+  var rs2 = disposition === 'Proceed' ? 'Profile appears suitable for routine counselling' : (disposition === 'Proceed with caution' ? 'Enhanced counselling recommended' : 'Meaningful risk of dissatisfaction despite technically good result');
+
+  var doms = [
+    {nm:'Vision priority', p:Math.round(vp.score*10)},
+    {nm:'Trade-off tolerance', p:Math.round(tt.score*10)},
+    {nm:'Adaptation risk', p:Math.round(ar.score*10)},
+    {nm:'Mismatch index', p:Math.round(mm.score*10)}
+  ];
+  var dH = doms.map(function(d){
+    var col=d.p<33?'#3B6D11':d.p<66?'#BA7517':'#E24B4A';
+    return '<div class="drow"><span class="domain-name">'+d.nm+'</span><div class="domain-bar-wrap"><div class="domain-bar" style="width:'+d.p+'%;background:'+col+'"></div></div><span class="domain-pct">'+Math.round(d.p/10)+'/10</span></div>';
+  }).join('');
+
+  var fH = flags.length ? flags.map(function(t){ return '<li class="fi"><span class="fd '+(/Prior major|Very high|rigidity|perfectionistic/i.test(t)?'fr':'fa')+'"></span><span class="ft">'+escapeHTML(t)+'</span></li>'; }).join('') : '<li class="fi"><span class="fd fa"></span><span class="ft">No major modifier flags identified</span></li>';
+
+  var nt = '<strong>Archetype:</strong> '+escapeHTML(archetype)+'<br><strong>Suggested consultation style:</strong> '+escapeHTML(consultStyle)+'<br><strong>Best fit:</strong> '+escapeHTML(fit.best.join(', ') || 'Clinical findings required')+'<br><strong>Use caution:</strong> '+escapeHTML(fit.caution.join(', ') || 'None specific')+'<br><strong>Avoid:</strong> '+escapeHTML(fit.avoid.join(', ') || 'None specific');
+
+  window._rd = {
+    age: S.age,
+    proc: S.proc || 'Not specified',
+    rc: rc,
+    rl: disposition,
+    rs: rs2,
+    comp: Math.round(((vp.score + tt.score + ar.score + mm.score) / 40) * 100),
+    visionType: vp.type,
+    toleranceType: tt.type,
+    adaptationLevel: ar.level,
+    mismatchLevel: mm.level,
+    visionScore: vp.score,
+    toleranceScore: tt.score,
+    adaptationScore: ar.score,
+    mismatchScore: mm.score,
+    archetype: archetype,
+    disposition: disposition,
+    consultStyle: consultStyle,
+    fit: fit,
+    flags: flags,
+    summary: summary,
+    dH: dH,
+    fH: fH,
+    nt: summary+'<br><br>'+nt,
+    sd: S.sd || 'Not provided',
+    bc: S.bc || 'Not provided'
+  };
+  window._pf = buildPatientNotes(window._rd);
+  complete();
+}
+
+
+function showReport() {
+  var d = window._rd;
+  g('pin-area').innerHTML =
+    '<div class="vtog" style="margin-top:.5rem">'+
+    '<button type="button" class="tbtn on" id="ts" onclick="sv(\'s\')">Surgeon view</button>'+
+    '<button type="button" class="tbtn" id="tp" onclick="sv(\'p\')">Patient notes</button>'+
+    '</div>'+
+
+    '<div id="vs">'+
+    '<div class="rcard"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">'+
+    '<div><div class="rtitle">LVD fit profile</div><div class="rbadge '+d.rc+'"><span class="rdot"></span>'+d.rl+'</div>'+
+    '<div style="font-size:14px;color:var(--tm);margin-top:4px">'+d.rs+'</div></div>'+
+    '<div style="text-align:right"><span class="sbig">'+d.comp+'</span><span class="sden"> / 100</span>'+
+    '<div style="font-size:12px;color:var(--tl);margin-top:2px">summary alignment score</div></div>'+
+    '</div></div>'+
+    '<div class="mgrid">'+
+    '<div class="mc"><div class="ml">Vision type</div><div class="mv" style="font-size:15px">'+d.visionType+'</div></div>'+
+    '<div class="mc"><div class="ml">Tolerance</div><div class="mv" style="font-size:15px">'+d.toleranceType+'</div></div>'+
+    '<div class="mc"><div class="ml">Adaptation risk</div><div class="mv" style="font-size:15px">'+d.adaptationLevel+'</div></div>'+
+    '</div>'+
+    '<div class="rcard"><div class="rtitle">Interpretation summary</div><div class="nbox">'+escapeHTML(d.summary)+'</div></div>'+
+    '<div class="rcard"><div class="rtitle">Domain breakdown</div>'+d.dH+'</div>'+
+    '<div class="rcard"><div class="rtitle">Red flag overlay</div><ul class="fl">'+d.fH+'</ul></div>'+
+    '<div class="rcard"><div class="rtitle">Suggested approach</div><div class="nbox">'+d.nt+'</div></div>'+
+    '<div class="rcard"><div class="rtitle">Patient\'s definition of success</div><div class="sq">'+escapeHTML(d.sd)+'</div></div>'+
+    '<div class="rcard"><div class="rtitle">Biggest concern</div><div class="sq">'+escapeHTML(d.bc)+'</div></div>'+
+    '</div>'+
+
+    '<div id="vp" style="display:none">'+
+    '<div class="rcard"><div class="rtitle">Patient-facing talking points</div>'+
+    '<ul class="fl">'+window._pf+'</ul></div>'+
+    '</div>'+
+
+    '<div class="navrow">'+
+    '<div class="nbtn nbtn-s" ontouchend="nev(event,\'resetForm\')" onclick="nev(event,\'resetForm\')">← New patient</div>'+
+    '<div class="nbtn nbtn-p" ontouchend="nev(event,\'openPrint\')" onclick="nev(event,\'openPrint\')">Print / Save PDF</div>'+
+    '</div>'+ 
+    '<div class="pnote">Tap "Print / Save PDF" → new tab opens → use browser Print menu → Save as PDF</div>';
+}
+
+function sv(v) {
+  g('vs').style.display = v==='s'?'block':'none';
+  g('vp').style.display = v==='p'?'block':'none';
+  g('ts').className = 'tbtn'+(v==='s'?' on':'');
+  g('tp').className = 'tbtn'+(v==='p'?' on':'');
+}
+
+function resetForm() {
+  S={
+    age:'',proc:'',
+    vg1:'',vg2:'',fp:'',fa:'',gi:null,sd:'',
+    tb:'',cr:null,ht:null,rt:null,
+    as1:null,as2:null,as3:null,as4:null,as5:null,
+    pp:null,ps:null,sx:[],rs:null,ds:null,bc:''
+  };
+  window._rd = null;
+  window._pf = '';
+  step1();
+}
+
+function openPrint() {
+  var d=window._rd; if(!d) return;
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pre-Consultation Report</title>'+
+    '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:720px;margin:0 auto;padding:2rem 1.5rem;color:#1a1a1a}'+
+    'h1{font-size:20px;font-weight:600;margin-bottom:4px}.meta{font-size:13px;color:#888;margin-bottom:1.5rem}'+
+    '.rc{border:1px solid #e0e0e0;border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1rem;page-break-inside:avoid}'+
+    '.rt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;margin-bottom:.6rem}'+
+    '.rb{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:6px}'+
+    '.rd{width:9px;height:9px;border-radius:50%}'+
+    '.rg{background:#EAF3DE;color:#3B6D11}.rg .rd{background:#3B6D11}'+
+    '.ra{background:#FAEEDA;color:#854F0B}.ra .rd{background:#EF9F27}'+
+    '.rr{background:#FCEBEB;color:#A32D2D}.rr .rd{background:#E24B4A}'+
+    '.sb{font-size:36px;font-weight:700;line-height:1}.sd{font-size:18px;color:#888}'+
+    '.mg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1rem}'+
+    '.mc{background:#f7f7f5;border-radius:7px;padding:10px}.ml{font-size:11px;color:#888;margin-bottom:3px}.mv{font-size:19px;font-weight:700}'+
+    '.dr{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #eee;gap:10px}.dr:last-child{border-bottom:none}'+
+    '.dn{font-size:13px;min-width:140px}.dw{flex:1;height:7px;background:#f0f0f0;border-radius:4px;overflow:hidden}'+
+    '.db{height:100%;border-radius:4px}.dp{font-size:13px;font-weight:600;color:#666;min-width:40px;text-align:right}'+
+    '.fl{list-style:none;padding:0;margin:0}.fi{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee}.fi:last-child{border-bottom:none}'+
+    '.fd{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}.fr{background:#E24B4A}.fa{background:#EF9F27}'+
+    '.ft{font-size:14px;line-height:1.5}.nb{font-size:14px;line-height:1.7;background:#f7f7f5;padding:12px;border-radius:7px}'+
+    '.sq{font-size:14px;font-style:italic;color:#555;line-height:1.6;background:#f7f7f5;padding:12px;border-radius:7px;border-left:3px solid #1a6fc4}'+
+    '</style></head><body>'+
+    '<h1>Pre-Consultation Assessment Report</h1>'+
+    '<div class="meta">Age: '+(d.age||'—')+' &nbsp;|&nbsp; Procedure: '+d.proc+' &nbsp;|&nbsp; '+new Date().toLocaleDateString()+'</div>'+
+    '<div class="rc"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">'+
+    '<div><div class="rt">LVD fit profile</div><div class="rb '+d.rc+'"><span class="rd"></span>'+d.rl+'</div>'+
+    '<div style="font-size:14px;color:#555;margin-top:4px">'+escapeHTML(d.rs)+'</div></div>'+
+    '<div style="text-align:right"><span class="sb">'+d.comp+'</span><span class="sd"> / 100</span></div></div></div>'+
+    '<div class="mg"><div class="mc"><div class="ml">Vision type</div><div class="mv" style="font-size:15px">'+escapeHTML(d.visionType)+'</div></div>'+
+    '<div class="mc"><div class="ml">Tolerance</div><div class="mv" style="font-size:15px">'+escapeHTML(d.toleranceType)+'</div></div>'+
+    '<div class="mc"><div class="ml">Adaptation risk</div><div class="mv" style="font-size:15px">'+escapeHTML(d.adaptationLevel)+'</div></div></div>'+
+    '<div class="rc"><div class="rt">Interpretation summary</div><div class="nb">'+escapeHTML(d.summary)+'</div></div>'+
+    '<div class="rc"><div class="rt">Domain breakdown</div>'+d.dH.replace(/class="drow"/g,'class="dr"').replace(/class="domain-name"/g,'class="dn"').replace(/class="domain-bar-wrap"/g,'class="dw"').replace(/class="domain-bar"/g,'class="db"').replace(/class="domain-pct"/g,'class="dp"')+'</div>'+
+    '<div class="rc"><div class="rt">Red flag overlay</div><ul class="fl">'+d.fH+'</ul></div>'+
+    '<div class="rc"><div class="rt">Suggested approach</div><div class="nb">'+d.nt+'</div></div>'+
+    '<div class="rc"><div class="rt">Patient\'s definition of success</div><div class="sq">'+escapeHTML(d.sd)+'</div></div>'+
+    '<div class="rc"><div class="rt">Biggest concern</div><div class="sq">'+escapeHTML(d.bc)+'</div></div>'+
+    '<script>window.onload=function(){window.print()}<\/script></body></html>';
+  var blob=new Blob([html],{type:'text/html'});
+  var url=URL.createObjectURL(blob);
+  var w=window.open(url,'_blank');
+  if(!w) alert('Please allow pop-ups, then tap "Print / Save PDF" again.');
+}
+
+
+// ── init ──────────────────────────────────────────────────────────────────────
+step1();
+</script>
+</body>
+</html>
